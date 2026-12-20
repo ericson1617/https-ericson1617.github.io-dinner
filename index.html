@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>阿光今晚吃什麼｜晚餐選擇模擬器</title>
+<meta name="description" content="選不出晚餐？交給阿光！依照餓的程度、想吃的類型和忌口，幫你抽出今晚的晚餐，還有轉盤和晚餐日記。">
+<meta name="theme-color" content="#1d2b5a">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/avatar.jpg">
+<meta property="og:title" content="阿光今晚吃什麼｜晚餐選擇模擬器">
+<meta property="og:description" content="選不出晚餐？交給阿光幫你抽！">
+<meta property="og:image" content="assets/avatar.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{
+  --night:#1d2b5a; --night2:#33438f; --gold:#ffc83d; --orange:#ff8a3d; --cream:#fffaf0;
+  --ink:#1d2547; --muted:#6b6f88; --mint:#3dbf8f; --mid:#e8a317; --junk:#e5533d; --pink:#ff8fa3; --sky:#7cc4f0;
+  --display:"Huninn","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; color:var(--ink); font:15px/1.6 var(--body);
+  background:linear-gradient(180deg,#16214a 0%,#26357a 38%,#5a4a9a 70%,#ff9f6e 100%) fixed;
+}
+body::before{ /* 星星 */
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.85;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 8%,#fff,transparent),radial-gradient(1.2px 1.2px at 28% 22%,#fff,transparent),
+    radial-gradient(2px 2px at 48% 6%,#ffe9a6,transparent),radial-gradient(1.2px 1.2px at 66% 18%,#fff,transparent),
+    radial-gradient(1.6px 1.6px at 84% 9%,#fff,transparent),radial-gradient(1.2px 1.2px at 92% 30%,#ffe9a6,transparent),
+    radial-gradient(1.4px 1.4px at 6% 36%,#fff,transparent),radial-gradient(1.2px 1.2px at 38% 40%,#fff,transparent),
+    radial-gradient(1.6px 1.6px at 76% 44%,#fff,transparent),radial-gradient(1.2px 1.2px at 20% 55%,#ffe9a6,transparent);
+  animation:twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes twinkle{to{opacity:.4}}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) 40px;display:flex;flex-direction:column;gap:18px}
+
+/* 頁首 */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.me{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--display);font-size:17px}
+.me img{width:40px;height:40px;border-radius:50%;border:3px solid var(--sky);box-shadow:0 0 0 2px #fff3,0 0 14px #7cc4f088;background:#fff}
+.date{font-family:var(--display);background:var(--gold);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:3px 10px;font-size:13px;transform:rotate(3deg);white-space:nowrap;box-shadow:0 3px 0 var(--ink)}
+
+/* 主視覺 */
+.hero{display:flex;align-items:center;gap:14px;color:#fff}
+.akuang{position:relative;flex:0 0 auto}
+.akuang img{width:112px;height:112px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:0 0 0 4px var(--sky),0 8px 22px #0006;animation:bob 2.6s ease-in-out infinite}
+.akuang.think img{animation:wiggle .35s ease-in-out infinite}
+.akuang.happy img{animation:jump .5s ease 2}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes jump{40%{transform:translateY(-18px) scale(1.05)}}
+.akuang .spark{position:absolute;right:-4px;top:-2px;font-size:22px;animation:bob 1.8s ease-in-out infinite}
+.hero h1{font-family:var(--display);font-weight:400;font-size:27px;line-height:1.25;margin:0;text-shadow:0 2px 0 #0004}
+.hero h1 b{color:var(--gold);font-weight:400}
+.bubble{position:relative;margin-top:8px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:16px;padding:7px 12px;font-family:var(--display);font-size:14.5px;box-shadow:0 3px 0 var(--ink);min-height:40px}
+.bubble::before{content:"";position:absolute;left:-10px;top:12px;border:8px solid transparent;border-right-color:var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-6px;top:14px;border:6px solid transparent;border-right-color:var(--cream);border-left:0}
+
+/* 卡片 */
+.card{background:var(--cream);border:2.5px solid var(--ink);border-radius:var(--r);padding:16px;box-shadow:0 5px 0 var(--ink)}
+.card h2{font-family:var(--display);font-weight:400;font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .ico{font-size:22px}
+.grp{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.grp:first-of-type{margin-top:0}
+.grp>span{font-family:var(--display);font-size:14px;color:var(--muted)}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+.chip{font-family:var(--display);border:2px solid var(--ink);background:#fff;border-radius:999px;padding:5px 13px;font-size:14px;line-height:1.3;box-shadow:0 2px 0 var(--ink);transition:transform .1s}
+.chip:active{transform:translateY(2px);box-shadow:none}
+.chip[aria-pressed="true"]{background:var(--gold)}
+.chip.no[aria-pressed="true"]{background:var(--junk);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2.5px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 3px 0 var(--ink)}
+.seg button{border:0;background:#fff;padding:9px;font-family:var(--display);font-size:16px}
+.seg button+button{border-left:2.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--night2);color:#fff}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-size:16px;border:2.5px solid var(--ink);border-radius:16px;padding:10px 14px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 3px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.primary{background:var(--orange);color:#fff}
+.btn.gold{background:var(--gold)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.big{width:100%;font-size:22px;padding:15px;border-radius:20px;background:linear-gradient(180deg,#ffb054,var(--orange));color:#fff;text-shadow:0 2px 0 #0003;box-shadow:0 6px 0 var(--ink)}
+.big:active{transform:translateY(5px)}
+.big .dice{display:inline-block}
+.big:hover .dice{animation:wiggle .4s ease-in-out infinite}
+.views{text-align:center;color:#fffd;font-size:13px;margin-top:-6px}
+
+/* 拉霸 */
+.reel{position:relative;height:128px;overflow:hidden;border:2.5px solid var(--ink);border-radius:18px;background:repeating-linear-gradient(90deg,#fff 0 14px,#fff7e6 14px 28px)}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:26px;z-index:2;pointer-events:none}
+.reel::before{top:0;background:linear-gradient(#fffaf0,#fffaf000)}
+.reel::after{bottom:0;background:linear-gradient(#fffaf000,#fffaf0)}
+.strip{will-change:transform}
+.ritem{height:128px;display:flex;align-items:center;gap:14px;padding:0 16px}
+.ritem img{width:86px;height:86px;border-radius:20px;border:2.5px solid var(--ink);flex:0 0 auto}
+.ritem b{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.3}
+.reel .pointer{position:absolute;top:50%;width:0;height:0;border:11px solid transparent;z-index:3;transform:translateY(-50%)}
+.reel .pl{left:-2px;border-left-color:var(--orange)}
+.reel .pr{right:-2px;border-right-color:var(--orange)}
+
+.result .meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.tag{font-family:var(--display);font-size:13px;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;background:#fff}
+.tag.g{background:#c9f2df}.tag.m{background:#ffe9a8}.tag.j{background:#ffc9bf}
+.meter{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.meter i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);background:#fff}
+.meter i.on{background:var(--mint)}
+.why{font-family:var(--display);color:var(--night2);margin:8px 0 0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.acts .wide{grid-column:1/-1}
+.alts{margin-top:14px;border-top:2px dashed #1d254733;padding-top:12px}
+.alts>span{font-family:var(--display);font-size:14px;color:var(--muted)}
+.altrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+.alt{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:6px 8px;box-shadow:0 2px 0 var(--ink);font-family:var(--display);font-size:14px;line-height:1.3}
+.alt img{width:38px;height:38px;border-radius:10px;flex:0 0 auto}
+details.recipe{margin-top:12px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:8px 12px}
+details.recipe summary{font-family:var(--display);cursor:pointer}
+details.recipe ul,details.recipe ol{margin:6px 0;padding-left:22px}
+
+/* 轉盤 */
+.wheelbox{position:relative;width:min(300px,100%);aspect-ratio:1;margin:4px auto 10px}
+#wheel{width:100%;height:100%;border-radius:50%;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+.wheelbox .pin{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border:14px solid transparent;border-top:24px solid var(--orange);filter:drop-shadow(0 2px 0 var(--ink));z-index:2}
+.wheelbox .hub{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--ink);background:#fff url(assets/avatar.jpg) center/cover;box-shadow:0 0 0 3px var(--sky)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.opt{display:inline-flex;align-items:center;gap:4px;font-family:var(--display);font-size:13.5px;border:2px solid var(--ink);border-radius:999px;padding:2px 4px 2px 10px;background:#fff}
+.opt button{border:0;background:#ffe1dc;border-radius:50%;width:22px;height:22px;line-height:20px;padding:0;font-size:13px}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1;min-width:0;border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;background:#fff}
+.wres{text-align:center;font-family:var(--display);font-size:19px;min-height:30px;margin-top:8px}
+.wres b{color:var(--orange);font-weight:400;font-size:24px}
+
+/* 日記 */
+.bal{display:flex;height:16px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff;margin:6px 0 4px}
+.bal i{display:block}
+.bal .g{background:var(--mint)}.bal .m{background:var(--gold)}.bal .j{background:var(--junk)}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--muted)}
+.hist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hist li{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:5px 10px}
+.hist img{width:34px;height:34px;border-radius:9px}
+.hist .t{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:10px 0 2px}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;padding:4px;margin-top:6px}
+
+footer{text-align:center;color:#fffc;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:var(--display);padding:9px 16px;border-radius:999px;z-index:50;box-shadow:0 4px 14px #0005;max-width:90vw;text-align:center}
+.confetti{position:fixed;z-index:40;pointer-events:none;font-size:26px;animation:fall 1.6s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:420px){.hero h1{font-size:23px}.akuang img{width:92px;height:92px}.ritem b{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="me"><img src="assets/avatar.jpg" alt="徐丙忠Ericson 的大頭照">徐丙忠Ericson</span>
+    <span class="date" id="today"></span>
+  </header>
+
+  <section class="hero">
+    <div class="akuang" id="akuang"><img src="assets/avatar.jpg" alt="阿光"><span class="spark">✨</span></div>
+    <div>
+      <h1>阿光的<br><b>晚餐選擇模擬器</b></h1>
+      <div class="bubble" id="say">今晚想吃什麼？選不出來就交給阿光！</div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="今晚的條件">
+    <h2><span class="ico">🍽️</span>今晚的條件</h2>
+    <div class="grp">
+      <span>今晚怎麼吃</span>
+      <div class="seg" id="mode"><button data-v="out" aria-pressed="true">🏮 出去吃</button><button data-v="cook" aria-pressed="false">🍳 自己煮</button></div>
+    </div>
+    <div class="grp"><span>肚子有多餓</span><div class="row" id="hunger"></div></div>
+    <div class="grp"><span>想吃哪一種</span><div class="row" id="kind"></div></div>
+    <div class="grp"><span>今天不要（可複選）</span><div class="row" id="avoid"></div></div>
+  </section>
+
+  <button class="btn big" id="go"><span class="dice">🎲</span> 阿光幫我選！</button>
+  <p class="views" id="views" hidden>已經有 <span id="viewsN">0</span> 次瀏覽</p>
+
+  <section class="card result" id="result" hidden aria-live="polite">
+    <h2><span class="ico">🎉</span><span id="rtitle">阿光推薦你吃</span></h2>
+    <div class="reel" id="reel"><div class="strip" id="strip"></div><i class="pointer pl"></i><i class="pointer pr"></i></div>
+    <div id="detail" hidden></div>
+  </section>
+
+  <section class="card" id="wheelCard" aria-label="阿光轉盤">
+    <h2><span class="ico">🎡</span>阿光轉盤</h2>
+    <p class="sub" style="margin:0 0 6px;color:var(--muted);font-size:13.5px">心裡已經有幾個選項？自己加進來，讓轉盤決定！</p>
+    <div class="wheelbox"><i class="pin"></i><canvas id="wheel" width="600" height="600"></canvas><i class="hub"></i></div>
+    <div class="wres" id="wres"></div>
+    <div class="opts" id="opts"></div>
+    <div class="addrow"><input id="optIn" maxlength="14" placeholder="輸入想吃的，例如：巷口牛肉麵"><button class="btn gold" id="optAdd">加入</button></div>
+    <div class="acts">
+      <button class="btn" id="optFill">換成阿光推薦的 6 道</button>
+      <button class="btn primary" id="spin">轉！</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="晚餐日記">
+    <h2><span class="ico">📒</span>阿光的晚餐日記</h2>
+    <div id="diary"></div>
+  </section>
+
+  <footer>
+    <span>紀錄只存在你自己的手機／電腦裡</span>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="data.js"></script>
+<script>
+/* ---------- 小工具 ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const FOOD_IMG = { 飯: "rice", 麵: "noodle", 湯: "soup", 餅: "bread", 其他: "plate" };
+const img = (d) => `assets/food/${FOOD_IMG[d.f] || "plate"}.webp`;
+const healthClass = (h) => (h >= 4 ? "g" : h === 3 ? "m" : "j");
+const healthLabel = (h) => (h >= 4 ? "清爽" : h === 3 ? "普通" : "重口味");
+const catName = (c) => CUISINES[c] || "家常菜";
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- 存檔（只存在這台裝置） ---------- */
+const KEY = "akuang-dinner.v1";
+let S = { history: [], nope: {}, wheel: [], prefs: {} };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- 條件 ---------- */
+const P = Object.assign({ mode: "out", hunger: "normal", kind: "all", avoid: [] }, S.prefs);
+const HUNGER = [["hungry", "😫 超級餓"], ["normal", "🙂 普通"], ["small", "🤏 吃不太下"]];
+const KINDS = [["all", "不限"], ["飯", "🍚 吃飯"], ["麵", "🍜 吃麵"], ["湯", "🍲 湯・鍋"], ["餅", "🥟 餅・包"], ["light", "🥗 清爽"], ["foreign", "🌏 異國"]];
+const AVOID = [["辣", "🌶️ 辣"], ["牛", "🐮 牛"], ["豬", "🐷 豬"], ["海鮮", "🦐 海鮮"], ["veg", "🥬 只吃素"]];
+
+function chips(el, list, isOn, onTap, cls = "") {
+  el.innerHTML = list.map(([v, t]) => `<button class="chip ${cls}" data-v="${v}" aria-pressed="${isOn(v)}">${t}</button>`).join("");
+  el.onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    onTap(b.dataset.v); renderCond(); S.prefs = P; save();
+  };
+}
+function renderCond() {
+  document.querySelectorAll("#mode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === P.mode));
+  chips($("#hunger"), HUNGER, (v) => v === P.hunger, (v) => (P.hunger = v));
+  chips($("#kind"), KINDS, (v) => v === P.kind, (v) => (P.kind = v));
+  chips($("#avoid"), AVOID, (v) => P.avoid.includes(v), (v) => {
+    P.avoid = P.avoid.includes(v) ? P.avoid.filter((x) => x !== v) : P.avoid.concat(v);
+  }, "no");
+}
+$("#mode").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  P.mode = b.dataset.v; renderCond(); S.prefs = P; save();
+  say(P.mode === "cook" ? "自己煮好棒！阿光幫你挑一道簡單的～" : "出去吃！阿光幫你想想附近吃什麼～");
+};
+
+/* ---------- 推薦邏輯（改寫自「今天吃什麼」） ---------- */
+function daysSince(id) {
+  for (let i = S.history.length - 1; i >= 0; i--) if (S.history[i].id === id) return (Date.now() - S.history[i].t) / 864e5;
+  return 99;
+}
+function junkGuard() {
+  const r = S.history.slice(-6), last = r[r.length - 1];
+  return !!(last && last.h <= 2) || r.filter((x) => x.h <= 2).length >= 2;
+}
+function ok(d) {
+  if (P.kind === "light" && d.h < 4) return false;
+  if (P.kind === "foreign" && !FOREIGN.includes(d.c)) return false;
+  if (!["all", "light", "foreign"].includes(P.kind) && d.f !== P.kind) return false;
+  for (const a of P.avoid) {
+    if (a === "veg") { if (!d.t.includes("素")) return false; }
+    else if (d.t.includes(a)) return false;
+  }
+  return true;
+}
+function hungerFit(d) {
+  if (P.hunger === "hungry")
+    return (d.f === "飯" || d.f === "麵" ? 1.8 : d.f === "湯" ? 0.9 : 0.55) * (d.h <= 3 ? 1.2 : 0.8) * (/沙拉|優格|水果|輕食/.test(d.n) ? 0.4 : 1);
+  if (P.hunger === "small")
+    return (d.f === "湯" ? 2.2 : d.h >= 4 ? 1.4 : 0.8) * (d.h <= 2 ? 0.3 : 1) * (/便當|套餐|吃到飽|大份|炸雞桶|燒肉/.test(d.n) ? 0.4 : 1);
+  return 1;
+}
+const shown = {};
+function weight(d) {
+  let w = 0.5 + d.h * 0.25;
+  w *= Math.pow(0.25, S.nope[d.id] || 0);
+  const ds = daysSince(d.id);
+  if (ds < 2) w *= 0.15; else if (ds < 5) w *= 0.55;
+  if (junkGuard()) w *= d.h >= 4 ? 2.5 : d.h <= 2 ? 0.3 : 1;
+  return (w * hungerFit(d)) / (1 + (shown[d.id] || 0));
+}
+const source = () => (P.mode === "cook" ? RECIPES : DISHES);
+function drawN(n, list = source().filter(ok)) {
+  let p = list.map((d) => ({ d, w: weight(d) }));
+  const out = [];
+  while (out.length < n && p.length) {
+    let r = Math.random() * p.reduce((a, b) => a + b.w, 0), i = 0;
+    for (; i < p.length - 1; i++) { r -= p[i].w; if (r <= 0) break; }
+    out.push(p[i].d); p.splice(i, 1);
+  }
+  return out;
+}
+function reason(d) {
+  if (P.hunger === "hungry" && (d.f === "飯" || d.f === "麵")) return "今天超餓，吃這個最有飽足感！";
+  if (P.hunger === "small" && (d.f === "湯" || d.h >= 4)) return "吃不太下的時候，這個比較好入口～";
+  if (junkGuard() && d.h >= 4) return "最近吃得有點重口味，這餐阿光幫你換清爽一點。";
+  if (daysSince(d.id) < 99 && daysSince(d.id) > 7) return "好一陣子沒吃這個了，是時候重溫一下！";
+  if (d.h >= 5) return "高蛋白、多蔬菜，吃完不會太撐，阿光認證健康！";
+  if (d.h <= 2) return "偶爾放縱一下沒關係，下一餐阿光會幫你平衡回來。";
+  return pick(["換換口味，試試看" + catName(d.c) + "！", "阿光覺得今晚很適合吃這個！", "這個不會踩雷，相信阿光！"]);
+}
+
+/* ---------- 阿光說話 ---------- */
+let sayT;
+function say(t, mood) {
+  $("#say").textContent = t;
+  const a = $("#akuang");
+  a.classList.remove("think", "happy");
+  if (mood) { void a.offsetWidth; a.classList.add(mood); }
+  clearTimeout(sayT);
+  if (mood === "happy") sayT = setTimeout(() => a.classList.remove("happy"), 1200);
+}
+const THINK = ["嗯……讓阿光想想……", "腦袋轉轉轉～", "肚子咕嚕咕嚕……", "在幫你翻菜單中……", "嗶嗶嗶，晚餐雷達啟動！"];
+function toast(t) {
+  const el = $("#toast"); el.textContent = t; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2200);
+}
+function confetti(x, y) {
+  if (REDUCED) return;
+  const em = ["🍚", "🍜", "⭐", "✨", "🥢", "🍙", "💛"];
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement("span");
+    s.className = "confetti"; s.textContent = pick(em);
+    s.style.left = x + "px"; s.style.top = y + "px";
+    const a = Math.random() * Math.PI * 2, r = 80 + Math.random() * 140;
+    s.style.setProperty("--dx", Math.cos(a) * r + "px");
+    s.style.setProperty("--dy", Math.sin(a) * r + 120 + "px");
+    s.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1700);
+  }
+}
+
+/* ---------- 拉霸抽選 ---------- */
+let current = null, alts = [], rolling = false;
+const ritem = (d) => `<div class="ritem"><img src="${img(d)}" alt=""><b>${esc(d.n)}</b></div>`;
+function roll(forced) {
+  if (rolling) return;
+  const list = source().filter(ok);
+  if (!list.length) { say("條件太嚴格了啦～放寬一點，阿光才找得到！"); toast("沒有符合條件的晚餐"); return; }
+  const got = forced ? [forced, ...drawN(2, list.filter((d) => d !== forced))] : drawN(3, list);
+  current = got[0]; alts = got.slice(1);
+  shown[current.id] = (shown[current.id] || 0) + 1;
+  rolling = true; $("#go").disabled = true;
+  $("#result").hidden = false; $("#detail").hidden = true;
+  $("#rtitle").textContent = "阿光選選選……";
+  say(pick(THINK), "think");
+  const N = REDUCED ? 1 : 22, strip = $("#strip");
+  const seq = [];
+  for (let i = 0; i < N; i++) seq.push(pick(list));
+  seq.push(current);
+  strip.innerHTML = seq.map(ritem).join("");
+  strip.style.transition = "none"; strip.style.transform = "translateY(0)";
+  $("#result").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "nearest" });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    strip.style.transition = REDUCED ? "none" : "transform 2.2s cubic-bezier(.15,.8,.2,1.04)";
+    strip.style.transform = `translateY(-${N * 128}px)`;
+  }));
+  setTimeout(done, REDUCED ? 50 : 2300);
+}
+function done() {
+  rolling = false; $("#go").disabled = false;
+  const d = current;
+  $("#rtitle").textContent = P.mode === "cook" ? "阿光建議你煮" : "阿光推薦你吃";
+  say(pick(["就是它了！「" + d.n + "」！", "叮咚！今晚吃「" + d.n + "」！", "阿光掐指一算……「" + d.n + "」！"]), "happy");
+  const hc = healthClass(d.h);
+  const meter = `<span class="meter">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= d.h ? "on" : ""}"></i>`).join("")}</span>`;
+  const cook = P.mode === "cook";
+  const extra = cook
+    ? `<details class="recipe" open><summary>🧺 食材與做法（約 ${d.min} 分鐘・${d.kcal} 大卡）</summary>
+        <b>食材</b><ul>${d.ing.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <b>步驟</b><ol>${d.st.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></details>`
+    : "";
+  const link = cook
+    ? `<a class="btn wide" href="https://www.youtube.com/results?search_query=${encodeURIComponent(d.n + " 做法")}" target="_blank" rel="noopener">▶️ 看看別人怎麼煮</a>`
+    : `<a class="btn wide" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.q || d.n)}" target="_blank" rel="noopener">📍 找附近的店</a>`;
+  $("#detail").innerHTML = `
+    <div class="meta"><span class="tag">${esc(catName(d.c))}</span><span class="tag ${hc}">${healthLabel(d.h)}${meter}</span>
+      ${d.t.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <p class="why">💬 ${esc(reason(d))}</p>${extra}
+    <div class="acts">
+      <button class="btn primary wide" id="yes">${cook ? "😋 就煮這個！" : "😋 就吃這個！"}</button>
+      <button class="btn" id="again">🔄 換一個</button>
+      <button class="btn" id="nope">🙅 不想吃這個</button>
+      ${link}
+    </div>
+    ${alts.length ? `<div class="alts"><span>阿光的備案</span><div class="altrow">${alts.map((a, i) => `<button class="alt" data-i="${i}"><img src="${img(a)}" alt="">${esc(a.n)}</button>`).join("")}</div></div>` : ""}`;
+  $("#detail").hidden = false;
+  $("#yes").onclick = (e) => {
+    S.history.push({ id: d.id, n: d.n, h: d.h, f: d.f, cook: P.mode === "cook", t: Date.now() });
+    S.history = S.history.slice(-60); save(); renderDiary();
+    const r = e.target.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top);
+    say(d.h <= 2 ? "好耶！吃飽飽～下一餐記得吃清爽一點喔！" : "好耶！記在晚餐日記裡了，祝你吃得開心！", "happy");
+    toast("已記到晚餐日記 📒");
+  };
+  $("#again").onclick = () => roll();
+  $("#nope").onclick = () => {
+    S.nope[d.id] = (S.nope[d.id] || 0) + 1; save();
+    say("好～阿光記住了，以後少推「" + d.n + "」。"); roll();
+  };
+  document.querySelectorAll(".alt").forEach((b) => (b.onclick = () => roll(alts[+b.dataset.i])));
+}
+$("#go").onclick = () => roll();
+
+/* ---------- 轉盤 ---------- */
+const COLORS = ["#ffc83d", "#7cc4f0", "#ff8fa3", "#8fe0b8", "#ffab6e", "#b9a7ff", "#ffe27a", "#9fd4ff"];
+let angle = 0, spinning = false;
+if (!S.wheel || S.wheel.length < 2) S.wheel = drawN(6, DISHES).map((d) => d.n);
+function drawWheel() {
+  const c = $("#wheel"), x = c.getContext("2d"), n = S.wheel.length, R = 300;
+  x.clearRect(0, 0, 600, 600);
+  S.wheel.forEach((t, i) => {
+    const a0 = (i / n) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2;
+    x.beginPath(); x.moveTo(R, R); x.arc(R, R, R - 4, a0, a1); x.closePath();
+    x.fillStyle = COLORS[i % COLORS.length]; x.fill();
+    x.lineWidth = 4; x.strokeStyle = "#1d2547"; x.stroke();
+    x.save(); x.translate(R, R); x.rotate((a0 + a1) / 2);
+    x.fillStyle = "#1d2547"; x.textAlign = "right"; x.textBaseline = "middle";
+    const fs = n > 10 ? 24 : 30;
+    x.font = `${fs}px Huninn, "Noto Sans TC", sans-serif`;
+    const label = t.length > 8 ? t.slice(0, 7) + "…" : t;
+    x.fillText(label, R - 28, 0); x.restore();
+  });
+}
+function renderOpts() {
+  $("#opts").innerHTML = S.wheel.map((t, i) => `<span class="opt">${esc(t)}<button data-i="${i}" aria-label="移除 ${esc(t)}">✕</button></span>`).join("");
+  $("#spin").disabled = S.wheel.length < 2;
+  drawWheel();
+}
+$("#opts").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b || spinning) return;
+  S.wheel.splice(+b.dataset.i, 1); save(); renderOpts();
+};
+function addOpt() {
+  const v = $("#optIn").value.trim(); if (!v || spinning) return;
+  if (S.wheel.length >= 16) { toast("轉盤最多 16 個選項"); return; }
+  S.wheel.push(v); $("#optIn").value = ""; save(); renderOpts();
+}
+$("#optAdd").onclick = addOpt;
+$("#optIn").onkeydown = (e) => { if (e.key === "Enter") addOpt(); };
+$("#optFill").onclick = () => {
+  if (spinning) return;
+  const got = drawN(6);
+  if (got.length < 2) { toast("條件太嚴格，找不到夠多的晚餐"); return; }
+  S.wheel = got.map((d) => d.n); save(); renderOpts(); $("#wres").textContent = "";
+};
+$("#spin").onclick = () => {
+  if (spinning || S.wheel.length < 2) return;
+  spinning = true; $("#spin").disabled = true; $("#wres").textContent = "轉轉轉～";
+  const n = S.wheel.length, win = Math.floor(Math.random() * n);
+  const seg = 360 / n, mid = win * seg + seg / 2 + (Math.random() - 0.5) * seg * 0.6;
+  const base = angle - (angle % 360);
+  angle = base + 360 * 6 + (360 - mid);
+  $("#wheel").style.transform = `rotate(${angle}deg)`;
+  setTimeout(() => {
+    spinning = false; $("#spin").disabled = false;
+    $("#wres").innerHTML = `今晚就吃 <b>${esc(S.wheel[win])}</b>！`;
+    say("轉盤說：「" + S.wheel[win] + "」！不可以耍賴喔～", "happy");
+    const r = $("#wheel").getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2);
+  }, REDUCED ? 50 : 4300);
+};
+
+/* ---------- 晚餐日記 ---------- */
+function renderDiary() {
+  const h = S.history;
+  if (!h.length) { $("#diary").innerHTML = `<p class="empty">還沒有紀錄～按下「就吃這個」，阿光就會幫你記下來。</p>`; return; }
+  const w = h.filter((x) => Date.now() - x.t < 7 * 864e5);
+  const cnt = { g: 0, m: 0, j: 0 };
+  w.forEach((x) => cnt[healthClass(x.h)]++);
+  const tot = w.length || 1;
+  const tip = !w.length ? "這週還沒有紀錄。"
+    : cnt.j / tot > 0.5 ? "這週有點重口味喔，阿光會多推清爽的給你！"
+    : cnt.g / tot >= 0.5 ? "這週吃得好健康，阿光給你一百分 💯"
+    : "這週吃得很均衡，繼續保持！";
+  const fmt = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${"日一二三四五六"[d.getDay()]}`; };
+  $("#diary").innerHTML = `
+    <div style="font-family:var(--display)">最近 7 天：${w.length} 餐</div>
+    <div class="bal">${["g", "m", "j"].map((k) => `<i class="${k}" style="width:${(cnt[k] / tot) * 100}%"></i>`).join("")}</div>
+    <div class="legend"><span>🟢 清爽 ${cnt.g}</span><span>🟡 普通 ${cnt.m}</span><span>🔴 重口味 ${cnt.j}</span></div>
+    <p class="why">💬 ${tip}</p>
+    <ul class="hist">${h.slice(-8).reverse().map((x) => `<li><img src="${img(x)}" alt="">${esc(x.n)}${x.cook ? " 🍳" : ""}<span class="t">${fmt(x.t)}</span></li>`).join("")}</ul>
+    <button class="link" id="clr">清除日記</button>`;
+  let armed = false;
+  $("#clr").onclick = (e) => {
+    if (!armed) { armed = true; e.target.textContent = "確定要清除？再按一次"; return; }
+    S.history = []; S.nope = {}; save(); renderDiary(); toast("日記清空了");
+  };
+}
+
+/* ---------- 開始 ---------- */
+(function init() {
+  const d = new Date(), h = d.getHours();
+  $("#today").textContent = `${d.getMonth() + 1}/${d.getDate()} 週${"日一二三四五六"[d.getDay()]}`;
+  const hi = h < 11 ? "早安！先想好今晚吃什麼，一整天都有動力～"
+    : h < 16 ? "午安！晚餐還沒想好嗎？交給阿光！"
+    : h < 21 ? "晚餐時間到！今晚想吃什麼？交給阿光！"
+    : "這麼晚了還沒吃？阿光幫你找點宵夜～";
+  say(hi);
+  renderCond(); renderOpts(); renderDiary();
+  if (document.fonts) document.fonts.ready.then(drawWheel);
+})();
+
+/* ---------- 瀏覽次數（免費計數服務；都失敗就不顯示） ---------- */
+(async () => {
+  const NS = "ericson1617-akuang-dinner", KEY = "visits";
+  const counters = [
+    () => fetch(`https://abacus.jasoncameron.dev/hit/${NS}/${KEY}`).then((r) => r.json()).then((d) => d.value),
+    () => fetch(`https://api.counterapi.dev/v1/${NS}/${KEY}/up`).then((r) => r.json()).then((d) => d.count),
+  ];
+  for (const hit of counters) {
+    try {
+      const n = await hit();
+      if (Number.isFinite(n)) { $("#viewsN").textContent = n.toLocaleString("zh-TW"); $("#views").hidden = false; return; }
+    } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
